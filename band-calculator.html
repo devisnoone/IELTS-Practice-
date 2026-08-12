@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IELTS Band Calculator</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: { 900: '#14161B', 800: '#1B1E26', 700: '#242833', 600: '#343A47' },
+          paper: { DEFAULT: '#F6F1E7', line: '#D8CFBA', dim: '#EDE6D6' },
+          brass: { DEFAULT: '#C89B3C', dark: '#9C7A2C', light: '#E4C877' },
+        },
+        fontFamily: {
+          display: ['"Space Grotesk"', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'monospace'],
+          body: ['Inter', 'sans-serif'],
+        },
+      },
+    },
+  };
+</script>
+<style>
+  html, body { min-height: 100%; margin: 0; }
+  body { background: #14161B; font-family: 'Inter', sans-serif; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #343A47; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #C89B3C; }
+
+  select, .themed-select {
+    -webkit-appearance: none; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23C89B3C'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+  }
+  .toggle-btn.active { background: #C89B3C !important; color: #14161B !important; }
+  .band-badge { font-family: 'Space Grotesk', sans-serif; }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { opacity: 1; }
+
+  @media (max-width: 767px) {
+    body { font-size: 15px; }
+  }
+</style>
+</head>
+<body class="text-ink-900">
+
+<div class="min-h-screen w-full flex flex-col">
+
+  <!-- ===================== TASKBAR ===================== -->
+  <header class="shrink-0 bg-ink-800 border-b border-ink-600/60 px-4 py-2.5 flex flex-wrap items-center gap-2.5">
+    <div class="flex items-center gap-2 pr-3 mr-1 border-r border-ink-600/60">
+      <div class="w-2.5 h-2.5 rounded-full bg-brass"></div>
+      <span class="font-display font-700 text-paper tracking-wide text-sm whitespace-nowrap">IELTS BAND CALCULATOR</span>
+    </div>
+    <a href="index.html" class="flex items-center gap-1.5 bg-ink-700 hover:bg-ink-600 border border-ink-600 text-paper text-xs font-medium px-3 py-2 rounded transition-colors focus:ring-2 focus:ring-brass whitespace-nowrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C89B3C" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Back to Practice Studio
+    </a>
+    <span class="text-[11px] text-paper/40 font-mono ml-auto whitespace-nowrap hidden sm:inline">Estimates only — see note below</span>
+  </header>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-6 flex flex-col gap-5">
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+      <!-- LISTENING -->
+      <section class="bg-paper rounded-sm shadow-[0_1px_0_#00000033,0_8px_20px_-8px_#00000066] p-4 flex flex-col gap-3">
+        <div>
+          <div class="text-[10px] uppercase tracking-[0.2em] text-brass-dark font-mono">Listening</div>
+          <div class="font-display font-700 text-ink-900 text-base leading-tight mt-0.5">Raw score → Band</div>
+        </div>
+        <label class="text-[11px] font-mono text-ink-900/50 uppercase tracking-wide">Correct answers (out of 40)</label>
+        <input id="listeningRaw" type="number" min="0" max="40" step="1" placeholder="e.g. 32"
+          class="w-full bg-transparent border border-paper-line rounded text-sm font-mono text-ink-900 p-2.5 focus:outline-none focus:border-brass">
+        <div class="flex items-center justify-between border-t border-paper-line pt-3 mt-1">
+          <span class="text-xs text-ink-900/50 font-mono uppercase tracking-wide">Estimated Band</span>
+          <span id="listeningBand" class="band-badge text-3xl font-700 text-ink-900">—</span>
+        </div>
+      </section>
+
+      <!-- READING -->
+      <section class="bg-paper rounded-sm shadow-[0_1px_0_#00000033,0_8px_20px_-8px_#00000066] p-4 flex flex-col gap-3">
+        <div>
+          <div class="text-[10px] uppercase tracking-[0.2em] text-brass-dark font-mono">Reading</div>
+          <div class="font-display font-700 text-ink-900 text-base leading-tight mt-0.5">Raw score → Band</div>
+        </div>
+        <div class="flex items-center gap-1 bg-ink-900/5 border border-paper-line rounded p-1 w-fit">
+          <button data-rtype="academic" class="reading-type-btn toggle-btn active text-[11px] font-mono px-3 py-1.5 rounded text-ink-900/70">Academic</button>
+          <button data-rtype="general" class="reading-type-btn toggle-btn text-[11px] font-mono px-3 py-1.5 rounded text-ink-900/70">General Training</button>
+        </div>
+        <label class="text-[11px] font-mono text-ink-900/50 uppercase tracking-wide">Correct answers (out of 40)</label>
+        <input id="readingRaw" type="number" min="0" max="40" step="1" placeholder="e.g. 30"
+          class="w-full bg-transparent border border-paper-line rounded text-sm font-mono text-ink-900 p-2.5 focus:outline-none focus:border-brass">
+        <div class="flex items-center justify-between border-t border-paper-line pt-3 mt-1">
+          <span class="text-xs text-ink-900/50 font-mono uppercase tracking-wide">Estimated Band</span>
+          <span id="readingBand" class="band-badge text-3xl font-700 text-ink-900">—</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- WRITING -->
+    <section class="bg-paper rounded-sm shadow-[0_1px_0_#00000033,0_8px_20px_-8px_#00000066] p-4 flex flex-col gap-4">
+      <div>
+        <div class="text-[10px] uppercase tracking-[0.2em] text-brass-dark font-mono">Writing</div>
+        <div class="font-display font-700 text-ink-900 text-base leading-tight mt-0.5">Criterion scores → Band</div>
+        <div class="text-[11px] text-ink-900/50 font-body mt-1">Score each criterion 0–9 the way an examiner would (Task 2 counts twice as much as Task 1 toward the final band).</div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Task 1 -->
+        <div class="border border-paper-line rounded p-3 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-display font-700 text-ink-900">Task 1</span>
+            <span id="task1CalcBand" class="text-sm font-mono text-brass-dark">—</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-mono text-ink-900/50 uppercase mb-1">Task Achievement</label>
+              <select id="w1_ta" class="writing-crit w-full bg-transparent border border-paper-line rounded text-xs font-mono text-ink-900 py-1.5 px-2"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-mono text-ink-900/50 uppercase mb-1">Coherence &amp; Cohesion</label>
+              <select id="w1_cc" class="writing-crit w-full bg-transparent border border-paper-line rounded text-xs font-mono text-ink-900 py-1.5 px-2"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-mono text-ink-900/50 uppercase mb-1">Lexical Resource</label>
+              <select id="w1_lr" class="writing-crit w-full bg-transparent border border-paper-line rounded text-xs font-mono text-ink-900 py-1.5 px-2"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-mono text-ink-900/50 uppercase mb-1">Grammar Range &amp; Acc.</label>
+              <select id="w1_gra" class="writing-crit w-full bg-transparent border border-paper-line rounded text-xs font-mono text-ink-900 py-1.5 px-2"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Task 2 -->
+        <div class="border border-paper-line rounded p-3 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-display font-700 text-ink-900">Task 2</span>
+            <span id="task2CalcBand" class="text-sm font-mono text-brass-dark">—</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-mono text-ink-900/50 uppercase mb-1">Task Response</label>
+              <select id="w2_tr" class="writing-crit w-full bg-transparent border border-paper-line rounded text-xs font-mono text-ink-900 py-1.5 px-2"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-mono text-ink-900/50 uppercase mb-1">Coherence &amp; Cohesion</label>
+              <select id="w2_cc" class="writing-crit w-full bg-transparent border border-paper-line rounded text-xs font-mono text-ink-900 py-1.5 px-2"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-mono text-ink-900/50 uppercase mb-1">Lexical Resource</label>
+              <select id="w2_lr" class="writing-crit w-full bg-transparent border border-paper-line rounded text-xs font-mono text-ink-900 py-1.5 px-2"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-mono text-ink-900/50 uppercase mb-1">Grammar Range &amp; Acc.</label>
+              <select id="w2_gra" class="writing-crit w-full bg-transparent border border-paper-line rounded text-xs font-mono text-ink-900 py-1.5 px-2"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between border-t border-paper-line pt-3">
+        <span class="text-xs text-ink-900/50 font-mono uppercase tracking-wide">Writing Band (Task 1 × 1 + Task 2 × 2) / 3</span>
+        <span id="writingBand" class="band-badge text-3xl font-700 text-ink-900">—</span>
+      </div>
+    </section>
+
+    <!-- OVERALL (optional) -->
+    <section class="bg-paper rounded-sm shadow-[0_1px_0_#00000033,0_8px_20px_-8px_#00000066] p-4 flex flex-col gap-3">
+      <div>
+        <div class="text-[10px] uppercase tracking-[0.2em] text-brass-dark font-mono">Overall (optional)</div>
+        <div class="font-display font-700 text-ink-900 text-base leading-tight mt-0.5">Add a Speaking band to see your full Overall estimate</div>
+        <div class="text-[11px] text-ink-900/50 font-body mt-1">This app doesn't score Speaking automatically — enter a band from your teacher or your own estimate.</div>
+      </div>
+      <div class="flex items-center gap-3 flex-wrap">
+        <div class="flex flex-col gap-1">
+          <label class="text-[10px] font-mono text-ink-900/50 uppercase">Speaking band</label>
+          <select id="speakingManual" class="w-28 bg-transparent border border-paper-line rounded text-sm font-mono text-ink-900 py-1.5 px-2">
+            <option value="">—</option>
+          </select>
+        </div>
+        <div class="flex flex-col gap-1 flex-1 min-w-[160px]">
+          <span class="text-[10px] font-mono text-ink-900/50 uppercase">L · R · W · S</span>
+          <span id="overallBreakdown" class="text-xs font-mono text-ink-900/70">— · — · — · —</span>
+        </div>
+        <div class="flex flex-col items-end gap-1">
+          <span class="text-[10px] font-mono text-ink-900/50 uppercase">Overall Band</span>
+          <span id="overallBand" class="band-badge text-3xl font-700 text-ink-900">—</span>
+        </div>
+      </div>
+    </section>
+
+    <p class="text-[11px] leading-relaxed text-paper/40 font-body px-1">
+      These raw-score-to-band tables are the widely published unofficial estimates used across IELTS prep resources — IELTS does not release the exact conversion for a specific test, and it can shift by a mark or two between test versions. The Writing calculation follows the official weighting (Task 2 counts double) and official rounding (an average ending in .25 rounds up to the next half band; an average ending in .75 rounds up to the next whole band). Treat every number here as a practice guide, not a guaranteed result.
+    </p>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- Raw-score → band conversion tables (unofficial, widely-used estimates) ----------
+  const LISTENING_TABLE = [
+    { band: 9,   min: 39, max: 40 },
+    { band: 8.5, min: 37, max: 38 },
+    { band: 8,   min: 35, max: 36 },
+    { band: 7.5, min: 32, max: 34 },
+    { band: 7,   min: 30, max: 31 },
+    { band: 6.5, min: 26, max: 29 },
+    { band: 6,   min: 23, max: 25 },
+    { band: 5.5, min: 18, max: 22 },
+    { band: 5,   min: 16, max: 17 },
+    { band: 4.5, min: 13, max: 15 },
+    { band: 4,   min: 11, max: 12 },
+    { band: 3.5, min: 8,  max: 10 },
+    { band: 3,   min: 6,  max: 7  },
+    { band: 2.5, min: 4,  max: 5  },
+    { band: 2,   min: 2,  max: 3  },
+    { band: 1,   min: 0,  max: 1  },
+  ];
+  const READING_ACADEMIC_TABLE = [
+    { band: 9,   min: 39, max: 40 },
+    { band: 8.5, min: 37, max: 38 },
+    { band: 8,   min: 35, max: 36 },
+    { band: 7.5, min: 33, max: 34 },
+    { band: 7,   min: 30, max: 32 },
+    { band: 6.5, min: 27, max: 29 },
+    { band: 6,   min: 23, max: 26 },
+    { band: 5.5, min: 19, max: 22 },
+    { band: 5,   min: 15, max: 18 },
+    { band: 4.5, min: 13, max: 14 },
+    { band: 4,   min: 10, max: 12 },
+    { band: 3.5, min: 8,  max: 9  },
+    { band: 3,   min: 6,  max: 7  },
+    { band: 2.5, min: 4,  max: 5  },
+    { band: 2,   min: 2,  max: 3  },
+    { band: 1,   min: 0,  max: 1  },
+  ];
+  const READING_GENERAL_TABLE = [
+    { band: 9,   min: 40, max: 40 },
+    { band: 8.5, min: 39, max: 39 },
+    { band: 8,   min: 37, max: 38 },
+    { band: 7.5, min: 36, max: 36 },
+    { band: 7,   min: 34, max: 35 },
+    { band: 6.5, min: 32, max: 33 },
+    { band: 6,   min: 30, max: 31 },
+    { band: 5.5, min: 27, max: 29 },
+    { band: 5,   min: 23, max: 26 },
+    { band: 4.5, min: 19, max: 22 },
+    { band: 4,   min: 15, max: 18 },
+    { band: 3.5, min: 12, max: 14 },
+    { band: 3,   min: 9,  max: 11 },
+    { band: 2.5, min: 6,  max: 8  },
+    { band: 2,   min: 3,  max: 5  },
+    { band: 1,   min: 0,  max: 2  },
+  ];
+
+  function rawToBand(raw, table) {
+    if (raw === '' || raw === null || isNaN(raw)) return null;
+    const r = Math.max(0, Math.min(40, Math.round(Number(raw))));
+    const row = table.find((t) => r >= t.min && r <= t.max);
+    return row ? row.band : null;
+  }
+
+  function formatBand(b) {
+    return b === null || b === undefined || isNaN(b) ? '—' : b.toFixed(1);
+  }
+
+  // Official IELTS rounding: .25 → round up to nearest .5, .75 → round up to next whole band.
+  function roundBand(x) {
+    const rem = x - Math.floor(x);
+    if (rem < 0.25 - 1e-9) return Math.floor(x);
+    if (rem < 0.75 - 1e-9) return Math.floor(x) + 0.5;
+    return Math.floor(x) + 1;
+  }
+
+  // ---------- DOM refs ----------
+  const listeningRaw = document.getElementById('listeningRaw');
+  const listeningBand = document.getElementById('listeningBand');
+  const readingRaw = document.getElementById('readingRaw');
+  const readingBand = document.getElementById('readingBand');
+  const readingTypeBtns = document.querySelectorAll('.reading-type-btn');
+
+  const writingBandEl = document.getElementById('writingBand');
+  const task1CalcBand = document.getElementById('task1CalcBand');
+  const task2CalcBand = document.getElementById('task2CalcBand');
+  const critSelects = {
+    w1_ta: document.getElementById('w1_ta'), w1_cc: document.getElementById('w1_cc'),
+    w1_lr: document.getElementById('w1_lr'), w1_gra: document.getElementById('w1_gra'),
+    w2_tr: document.getElementById('w2_tr'), w2_cc: document.getElementById('w2_cc'),
+    w2_lr: document.getElementById('w2_lr'), w2_gra: document.getElementById('w2_gra'),
+  };
+
+  const speakingManual = document.getElementById('speakingManual');
+  const overallBreakdown = document.getElementById('overallBreakdown');
+  const overallBand = document.getElementById('overallBand');
+
+  let readingType = 'academic';
+
+  // ---------- Populate 0–9 (step 0.5) selects ----------
+  function buildBandOptions(select, allowEmpty) {
+    let html = allowEmpty ? '<option value="">—</option>' : '';
+    for (let v = 0; v <= 9; v += 0.5) {
+      html += `<option value="${v}">${v.toFixed(1)}</option>`;
+    }
+    select.innerHTML = html;
+  }
+  Object.values(critSelects).forEach((sel) => buildBandOptions(sel, false));
+  buildBandOptions(speakingManual, true);
+
+  // ---------- Listening ----------
+  listeningRaw.addEventListener('input', () => {
+    const b = rawToBand(listeningRaw.value, LISTENING_TABLE);
+    listeningBand.textContent = formatBand(b);
+    updateOverall();
+  });
+
+  // ---------- Reading ----------
+  readingTypeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      readingType = btn.dataset.rtype;
+      readingTypeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      recalcReading();
+    });
+  });
+  readingRaw.addEventListener('input', recalcReading);
+  function recalcReading() {
+    const table = readingType === 'general' ? READING_GENERAL_TABLE : READING_ACADEMIC_TABLE;
+    const b = rawToBand(readingRaw.value, table);
+    readingBand.textContent = formatBand(b);
+    updateOverall();
+  }
+
+  // ---------- Writing ----------
+  function avgOf(ids) {
+    const vals = ids.map((id) => parseFloat(critSelects[id].value));
+    if (vals.some((v) => isNaN(v))) return null;
+    return vals.reduce((a, v) => a + v, 0) / vals.length;
+  }
+
+  function recalcWriting() {
+    const t1 = avgOf(['w1_ta', 'w1_cc', 'w1_lr', 'w1_gra']);
+    const t2 = avgOf(['w2_tr', 'w2_cc', 'w2_lr', 'w2_gra']);
+    task1CalcBand.textContent = t1 === null ? '—' : t1.toFixed(2);
+    task2CalcBand.textContent = t2 === null ? '—' : t2.toFixed(2);
+
+    if (t1 === null || t2 === null) {
+      writingBandEl.textContent = '—';
+      updateOverall();
+      return;
+    }
+    const combined = (t1 * 1 + t2 * 2) / 3;
+    const final = roundBand(combined);
+    writingBandEl.textContent = formatBand(final);
+    updateOverall();
+  }
+  Object.values(critSelects).forEach((sel) => sel.addEventListener('change', recalcWriting));
+
+  // ---------- Overall (optional, needs all 4 skills) ----------
+  speakingManual.addEventListener('change', updateOverall);
+
+  function currentBandValue(text) {
+    const n = parseFloat(text);
+    return isNaN(n) ? null : n;
+  }
+
+  function updateOverall() {
+    const l = currentBandValue(listeningBand.textContent);
+    const r = currentBandValue(readingBand.textContent);
+    const w = currentBandValue(writingBandEl.textContent);
+    const s = speakingManual.value === '' ? null : parseFloat(speakingManual.value);
+
+    overallBreakdown.textContent =
+      `${l === null ? '—' : l.toFixed(1)} · ${r === null ? '—' : r.toFixed(1)} · ${w === null ? '—' : w.toFixed(1)} · ${s === null ? '—' : s.toFixed(1)}`;
+
+    if (l === null || r === null || w === null || s === null) {
+      overallBand.textContent = '—';
+      return;
+    }
+    const avg = (l + r + w + s) / 4;
+    overallBand.textContent = formatBand(roundBand(avg));
+  }
+
+  updateOverall();
+})();
+</script>
+</body>
+</html>
